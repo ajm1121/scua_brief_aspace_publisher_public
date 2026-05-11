@@ -1,0 +1,52 @@
+{
+    "lock_version": 7110,
+    "title": "Oregon",
+    "authority_id": "n79021953",
+    "created_by": "admin",
+    "last_modified_by": "archivist",
+    "create_time": "2017-12-29T02:37:08Z",
+    "system_mtime": "2025-08-15T21:28:44Z",
+    "user_mtime": "2025-04-04T20:05:28Z",
+    "is_slug_auto": false,
+    "source": "lcsh",
+    "jsonmodel_type": "subject",
+    "external_ids": [
+        {
+            "external_id": "3450",
+            "source": "Archivists Toolkit Database::SUBJECT",
+            "created_by": "archivist",
+            "last_modified_by": "archivist",
+            "create_time": "2024-10-22T16:09:39Z",
+            "system_mtime": "2024-10-22T16:09:39Z",
+            "user_mtime": "2024-10-22T16:09:39Z",
+            "jsonmodel_type": "external_id"
+        }
+    ],
+    "publish": true,
+    "used_within_repositories": [
+        "/repositories/2"
+    ],
+    "used_within_published_repositories": [
+        "/repositories/2"
+    ],
+    "terms": [
+        {
+            "lock_version": 0,
+            "term": "Oregon",
+            "created_by": "admin",
+            "last_modified_by": "admin",
+            "create_time": "2017-12-29T02:35:53Z",
+            "system_mtime": "2017-12-29T02:35:53Z",
+            "user_mtime": "2017-12-29T02:35:53Z",
+            "term_type": "geographic",
+            "jsonmodel_type": "term",
+            "uri": "/terms/25",
+            "vocabulary": "/vocabularies/1"
+        }
+    ],
+    "external_documents": [],
+    "metadata_rights_declarations": [],
+    "uri": "/subjects/746",
+    "vocabulary": "/vocabularies/1",
+    "is_linked_to_published_record": true
+}

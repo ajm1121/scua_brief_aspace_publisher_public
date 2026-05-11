@@ -1,0 +1,43 @@
+{
+    "lock_version": 0,
+    "suppressed": false,
+    "outcome_note": "Record revised using the scua_brief_aspace_publisher - https://github.com/example/archivesspace-brief-publisher",
+    "created_by": "archivist",
+    "last_modified_by": "archivist",
+    "create_time": "2026-01-12T18:15:33Z",
+    "system_mtime": "2026-01-12T18:15:33Z",
+    "user_mtime": "2026-01-12T18:15:33Z",
+    "event_type": "Scripted Revision",
+    "outcome": "pass",
+    "jsonmodel_type": "event",
+    "external_ids": [],
+    "external_documents": [],
+    "linked_agents": [
+        {
+            "role": "executing_program",
+            "ref": "/agents/people/1"
+        }
+    ],
+    "linked_records": [
+        {
+            "role": "source",
+            "ref": "/repositories/2/resources/2558"
+        }
+    ],
+    "uri": "/repositories/2/events/48812",
+    "repository": {
+        "ref": "/repositories/2"
+    },
+    "date": {
+        "lock_version": 0,
+        "begin": "2025-12-29",
+        "created_by": "archivist",
+        "last_modified_by": "archivist",
+        "create_time": "2026-01-12T18:15:33Z",
+        "system_mtime": "2026-01-12T18:15:33Z",
+        "user_mtime": "2026-01-12T18:15:33Z",
+        "date_type": "single",
+        "label": "agent_relation",
+        "jsonmodel_type": "date"
+    }
+}

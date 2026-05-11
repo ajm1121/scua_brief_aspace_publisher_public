@@ -1,0 +1,3 @@
+
+Boundwith process and issue notes
+979 fields can only be added or removed as a job by Alliance staff. So, SCUA will only add 962s and the presence of a 962 BoundWithRecord plus mixed materials record type without a 979 NZ Boundwith Marker will add a record to a logical set that can be submitted monthly to the alliance (Save to Network) for the job.  Lesley Lowrey is the contact.

@@ -1,0 +1,43 @@
+# Credentials and sensitive data
+login_materials/config.py
+*.env
+.env
+
+# Logs
+logs/*.txt
+logs/*.log
+
+# Output files
+output_pages/*.docx
+output/*.docx
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Session files
+login_materials/current_sess.txt
+
+# logs
+processing_log.csv
+error_log.csv
+
+# ARK identifiers (should not be shared)
+data/arks.csv
+
+# Progress backups (temporary files for session recovery)
+progress_backups/

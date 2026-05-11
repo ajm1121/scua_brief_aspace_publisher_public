@@ -1,0 +1,39 @@
+{
+    "lock_version": 16,
+    "barcode": "35025042868311",
+    "indicator": "1",
+    "created_by": "admin",
+    "last_modified_by": "archivist",
+    "create_time": "2018-02-08T05:11:03Z",
+    "system_mtime": "2023-04-20T20:25:02Z",
+    "user_mtime": "2019-12-12T20:01:53Z",
+    "type": "Box",
+    "jsonmodel_type": "top_container",
+    "active_restrictions": [],
+    "container_locations": [
+        {
+            "jsonmodel_type": "container_location",
+            "status": "current",
+            "start_date": "2023-04-01",
+            "system_mtime": "2023-04-02 05:02:36 UTC",
+            "user_mtime": "2023-04-02 05:02:36 UTC",
+            "ref": "/locations/2836"
+        }
+    ],
+    "series": [],
+    "collection": [
+        {
+            "ref": "/repositories/2/resources/251",
+            "identifier": "A 225",
+            "display_string": "James T. Abbett sermons"
+        }
+    ],
+    "uri": "/repositories/2/top_containers/4218",
+    "repository": {
+        "ref": "/repositories/2"
+    },
+    "restricted": false,
+    "is_linked_to_published_record": true,
+    "display_string": "Box 1: [Barcode: 35025042868311]",
+    "long_display_string": "Box 1 [Barcode: 35025042868311], Knight, M180_Deck 3 [4SCUA0005512, Range:  A, Bay: 2, Shelf: 6], A 225, James T. Abbett sermons"
+}

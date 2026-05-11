@@ -1,0 +1,26 @@
+{
+    "suppressed": false,
+    "event_type": "{type}",
+    "outcome": "pass",
+    "jsonmodel_type": "event",
+    "external_ids": [],
+    "external_documents": [],
+    "linked_agents": [
+        {
+            "role": "{role}",
+            "ref": "/agents/people/1"
+        }
+    ],
+    "linked_records": [
+        {
+            "role": "source",
+            "ref": "{{resource_uri}}"
+        }
+    ],
+    "date": {
+        "begin": "{{This day}}",
+        "date_type": "single",
+        "label": "agent_relation",
+        "jsonmodel_type": "date"
+    }
+}

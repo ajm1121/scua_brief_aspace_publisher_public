@@ -1,0 +1,7 @@
+# ARK Identifiers Template
+# Copy this file to data/arks.csv and add your own ARK identifiers
+# Format: One ARK identifier per line (without the ark:/ prefix)
+# Example:
+# 80444/xv340627
+# 80444/xv340628
+# 80444/xv340629

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArchivesSpace Resource Publisher (Web)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        header h1 { font-size: 24px; font-weight: 600; }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card h2 { font-size: 18px; margin-bottom: 15px; color: #2c3e50; }
+        .card h3 { font-size: 15px; margin: 16px 0 10px; color: #444; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; color: #555; }
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        textarea { min-height: 80px; resize: vertical; }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        button:hover { background: #2980b9; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #229954; }
+        .btn-small { padding: 6px 12px; font-size: 12px; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .status { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .hidden { display: none; }
+        .info-grid { display: grid; gap: 8px; margin-bottom: 20px; font-size: 14px; }
+        .info-grid dt { font-weight: 600; color: #555; }
+        .info-grid dd { margin-left: 0; }
+        .experimental { font-size: 12px; color: #856404; background: #fff3cd; padding: 8px 12px; border-radius: 4px; margin-bottom: 15px; }
+        .section-block { border: 1px solid #eee; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+        .section-block h4 { font-size: 13px; margin-bottom: 8px; color: #555; }
+        .note-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #eee; }
+        .note-item:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>ArchivesSpace Resource Publisher</h1>
+            <p style="font-size: 14px; opacity: 0.9;">Web interface (experimental)</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <p class="experimental">This is an experimental browser version. It does not replace the command-line tool. Load a resource, edit the sections below, and click Save to update ArchivesSpace.</p>
+
+        <!-- Login -->
+        <div class="card" id="loginCard">
+            <h2>ArchivesSpace Login</h2>
+            <div id="loginStatus"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="baseUrl">Base URL</label>
+                    <input type="text" id="baseUrl" name="base_url" placeholder="https://archives.example.edu/api">
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password">
+                </div>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <!-- Main -->
+        <div class="card hidden" id="mainCard">
+            <h2>Load a resource</h2>
+            <div id="mainStatus"></div>
+            <form id="resourceForm">
+                <div class="form-group">
+                    <label for="resourceId">Resource ID</label>
+                    <input type="text" id="resourceId" name="resource_id" placeholder="e.g. 12345" required>
+                </div>
+                <div class="form-group">
+                    <label for="repositoryId">Repository ID</label>
+                    <input type="text" id="repositoryId" name="repository_id" value="2">
+                </div>
+                <button type="submit">Load resource</button>
+            </form>
+
+            <div id="collectionInfo" class="hidden" style="margin-top: 24px;">
+                <h3>Collection information</h3>
+                <dl class="info-grid" id="collectionDetails"></dl>
+            </div>
+
+            <div id="editSection" class="hidden" style="margin-top: 24px;">
+                <h3>Edit record</h3>
+                <p style="margin-bottom: 12px; color: #666;">Edit the sections below and click Save to update the record in ArchivesSpace.</p>
+
+                <!-- Title -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Title</h2>
+                    <div class="form-group"><label for="editTitle">Title</label><input type="text" id="editTitle"></div>
+                    <div class="form-group"><label for="editFindingAidTitle">Finding aid title</label><input type="text" id="editFindingAidTitle"></div>
+                    <div class="form-group"><label for="editFilingTitle">Finding aid filing title</label><input type="text" id="editFilingTitle"></div>
+                </div>
+
+                <!-- Call number / IDs -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Call number / Identifier</h2>
+                    <div id="callNumberFields"></div>
+                </div>
+
+                <!-- Extents -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Extent</h2>
+                    <div id="extentsContainer"></div>
+                    <button type="button" class="btn-small" id="addExtentBtn">+ Add extent</button>
+                </div>
+
+                <!-- Dates -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Dates</h2>
+                    <div id="datesContainer"></div>
+                    <button type="button" class="btn-small" id="addDateBtn">+ Add date</button>
+                </div>
+
+                <!-- Finding aid status -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Finding aid status</h2>
+                    <div class="form-group">
+                        <label for="editFindingAidStatus">Status</label>
+                        <select id="editFindingAidStatus">
+                            <option value="">—</option>
+                            <option value="Preliminary description">Preliminary description</option>
+                            <option value="Complete description">Complete description</option>
+                            <option value="New materials received">New materials received</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Language & script -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Language & script</h2>
+                    <div class="form-group"><label for="editFindingAidLanguage">Finding aid language</label><input type="text" id="editFindingAidLanguage" placeholder="e.g. eng"></div>
+                    <div class="form-group"><label for="editFindingAidScript">Finding aid script</label><input type="text" id="editFindingAidScript" placeholder="e.g. Latn"></div>
+                </div>
+
+                <!-- Repository processing note -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Repository processing note</h2>
+                    <div class="form-group"><label for="editRepoNote">Note</label><textarea id="editRepoNote"></textarea></div>
+                </div>
+
+                <!-- EAD -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>EAD ID & location</h2>
+                    <p style="color: #666; font-size: 13px;">If EAD location is empty or contains a placeholder, you can assign the next ARK from <code>data/arks.csv</code>.</p>
+                    <div id="arkStatus" style="margin-bottom: 10px;"></div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <button type="button" id="assignArkBtn" class="btn-small">Assign next ARK from CSV</button>
+                    </div>
+                    <div class="form-group"><label for="editEadId">EAD ID</label><input type="text" id="editEadId" placeholder="e.g. ORU_A302.xml"></div>
+                    <div class="form-group"><label for="editEadLocation">EAD location</label><input type="text" id="editEadLocation" placeholder="e.g. http://archiveswest.orbiscascade.org/findaid/ark:/80444/xv123456"></div>
+                </div>
+
+                <!-- Notes (read-only summary) -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Notes</h2>
+                    <p style="color: #666; font-size: 13px;">Summary only. Edit notes in the command-line tool or in ArchivesSpace.</p>
+                    <div id="notesSummary" style="margin-top: 10px;"></div>
+                </div>
+
+                <!-- External publishing -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>External publishing</h2>
+                    <p style="color: #666; font-size: 13px;">Publish to Archives West and/or create/update MARC record. Requires AS_PUB_* in .env.</p>
+                    <div id="externalPublishStatus" style="margin-bottom: 10px;"></div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" id="publishArchivesWestBtn" class="btn-small">Publish to Archives West</button>
+                        <button type="button" id="publishMarcBtn" class="btn-small">Create/update MARC record</button>
+                    </div>
+                    <div id="externalPublishResult" style="margin-top: 10px;"></div>
+                </div>
+
+                <!-- Inventory sync -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2>Inventory sync</h2>
+                    <p style="color: #666; font-size: 13px;">Run Alma/ArchivesSpace inventory tools. Requires inventory_sync and Alma config.</p>
+                    <div id="inventorySyncStatus" style="margin-bottom: 10px;"></div>
+                    <div class="form-group">
+                        <label for="inventoryToolSelect">Tool</label>
+                        <select id="inventoryToolSelect">
+                            <option value="1">1 – Add Alma IDs to ArchivesSpace top containers</option>
+                            <option value="2">2 – Update Alma item descriptions</option>
+                            <option value="3">3 – Delete Alma items without linked AS containers</option>
+                            <option value="4">4 – Flag Alma items for deletion (report only)</option>
+                            <option value="5">5 – Create boundwith item and suppressed bib</option>
+                            <option value="6">6 – Update holding notes from AS publish status</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" id="runInventoryToolBtn" class="btn-small">Run selected tool</button>
+                        <button type="button" id="runInventorySequenceBtn" class="btn-small btn-success">Run sequence (1, 2, 6)</button>
+                    </div>
+                    <div id="inventorySyncResult" style="margin-top: 10px;"></div>
+                </div>
+
+                <div id="saveStatus" style="margin-bottom: 10px;"></div>
+                <button type="button" id="saveBtn" class="btn-success">Save changes to ArchivesSpace</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRecord = null;
+        let currentResourceId = '';
+        let currentRepositoryId = '2';
+
+        const ID_FIELDS = ['id_0', 'id_1', 'id_2', 'id_3'];
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            const statusDiv = document.getElementById('loginStatus');
+            statusDiv.innerHTML = '<div class="status info">Logging in...</div>';
+            try {
+                const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                const result = await res.json();
+                if (result.success) {
+                    statusDiv.innerHTML = '<div class="status success">✓ Login successful</div>';
+                    document.getElementById('loginCard').classList.add('hidden');
+                    document.getElementById('mainCard').classList.remove('hidden');
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">✗ ' + (result.error || 'Login failed') + '</div>';
+                }
+            } catch (err) {
+                statusDiv.innerHTML = '<div class="status error">✗ ' + err.message + '</div>';
+            }
+        });
+
+        document.getElementById('resourceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            currentResourceId = document.getElementById('resourceId').value.trim();
+            currentRepositoryId = document.getElementById('repositoryId').value.trim() || '2';
+            const statusDiv = document.getElementById('mainStatus');
+            statusDiv.innerHTML = '<div class="status info">Loading resource...</div>';
+            document.getElementById('collectionInfo').classList.add('hidden');
+            document.getElementById('editSection').classList.add('hidden');
+            try {
+                const res = await fetch('/api/resource/' + encodeURIComponent(currentResourceId) + '?repository_id=' + encodeURIComponent(currentRepositoryId));
+                const result = await res.json();
+                if (!result.success) {
+                    statusDiv.innerHTML = '<div class="status error">✗ ' + (result.error || 'Failed to load resource') + '</div>';
+                    return;
+                }
+                currentRecord = result.record;
+                statusDiv.innerHTML = '<div class="status success">✓ Resource loaded</div>';
+                renderCollectionInfo(currentRecord);
+                renderAllEditSections(currentRecord);
+                document.getElementById('collectionInfo').classList.remove('hidden');
+                document.getElementById('editSection').classList.remove('hidden');
+                checkExternalPublishStatus();
+                checkInventorySyncStatus();
+                checkArkStatus();
+            } catch (err) {
+                statusDiv.innerHTML = '<div class="status error">✗ ' + err.message + '</div>';
+            }
+        });
+
+        function checkExternalPublishStatus() {
+            fetch('/api/external-publish/status').then(r => r.json()).then(data => {
+                const el = document.getElementById('externalPublishStatus');
+                if (data.configured) el.innerHTML = '<div class="status success">✓ External publishing configured</div>';
+                else el.innerHTML = '<div class="status error">✗ ' + (data.message || 'Not configured') + '</div>';
+            }).catch(() => { document.getElementById('externalPublishStatus').innerHTML = '<div class="status error">Could not check status</div>'; });
+        }
+        function checkInventorySyncStatus() {
+            fetch('/api/inventory-sync/status').then(r => r.json()).then(data => {
+                const el = document.getElementById('inventorySyncStatus');
+                if (data.available) el.innerHTML = '<div class="status success">✓ Inventory sync available</div>';
+                else el.innerHTML = '<div class="status error">✗ ' + (data.message || 'Not available') + '</div>';
+            }).catch(() => { document.getElementById('inventorySyncStatus').innerHTML = '<div class="status error">Could not check status</div>'; });
+        }
+        function checkArkStatus() {
+            fetch('/api/arks/status').then(r => r.json()).then(data => {
+                const el = document.getElementById('arkStatus');
+                if (data.file_exists === false) el.innerHTML = '<div class="status error">No data/arks.csv found. Add data/arks.csv (see samples/arks.csv.example).</div>';
+                else if (data.available > 0) el.innerHTML = '<div class="status success">Available ARKs in data/arks.csv: ' + data.available + '</div>';
+                else el.innerHTML = '<div class="status error">No ARKs available in data/arks.csv.</div>';
+            }).catch(() => { document.getElementById('arkStatus').innerHTML = '<div class="status error">Could not check ARK status</div>'; });
+        }
+        document.getElementById('assignArkBtn').addEventListener('click', async () => {
+            const resultEl = document.getElementById('arkStatus');
+            const locEl = document.getElementById('editEadLocation');
+            try {
+                const res = await fetch('/api/arks/next', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+                const data = await res.json();
+                if (data.success && data.ead_location) {
+                    locEl.value = data.ead_location;
+                    resultEl.innerHTML = '<div class="status success">✓ Assigned ARK: ' + (data.ark_id || '') + '. Save the record to keep this location.</div>';
+                    checkArkStatus();
+                } else {
+                    resultEl.innerHTML = '<div class="status error">✗ ' + (data.error || 'Could not get next ARK') + '</div>';
+                }
+            } catch (e) {
+                document.getElementById('arkStatus').innerHTML = '<div class="status error">✗ ' + e.message + '</div>';
+            }
+        });
+
+        function renderCollectionInfo(record) {
+            const fields = [
+                ['Title', record.title],
+                ['ID', record.id_0],
+                ['EAD ID', record.ead_id],
+                ['Level', record.level],
+                ['Published', record.publish ? 'Yes' : 'No'],
+                ['Finding aid status', record.finding_aid_status],
+                ['Subjects', (record.subjects && record.subjects.length) ? record.subjects.length + ' linked' : '0'],
+                ['Agents', (record.linked_agents && record.linked_agents.length) ? record.linked_agents.length + ' linked' : '0']
+            ];
+            const dl = document.getElementById('collectionDetails');
+            dl.innerHTML = fields.map(([label, value]) => '<dt>' + label + '</dt><dd>' + (value != null && value !== '' ? value : '—') + '</dd>').join('');
+        }
+
+        function renderAllEditSections(record) {
+            document.getElementById('editTitle').value = record.title || '';
+            document.getElementById('editFindingAidTitle').value = record.finding_aid_title || '';
+            document.getElementById('editFilingTitle').value = record.finding_aid_filing_title || '';
+
+            const callNumberDiv = document.getElementById('callNumberFields');
+            callNumberDiv.innerHTML = ID_FIELDS.map(f => {
+                const val = record[f] != null ? record[f] : '';
+                return '<div class="form-group"><label for="edit_' + f + '">' + f + '</label><input type="text" id="edit_' + f + '" value="' + escapeHtml(val) + '"></div>';
+            }).join('');
+
+            const extents = record.extents || [];
+            const extContainer = document.getElementById('extentsContainer');
+            extContainer.innerHTML = '';
+            extents.forEach((ext, i) => {
+                const block = document.createElement('div');
+                block.className = 'section-block';
+                block.innerHTML = '<h4>Extent ' + (i + 1) + '</h4>' +
+                    '<div class="form-group"><label>Number</label><input type="text" class="ext-number" data-i="' + i + '" value="' + escapeHtml(ext.number || '') + '"></div>' +
+                    '<div class="form-group"><label>Type</label><input type="text" class="ext-type" data-i="' + i + '" value="' + escapeHtml(ext.extent_type || '') + '" placeholder="e.g. linear feet, boxes"></div>' +
+                    '<div class="form-group"><label>Container summary</label><input type="text" class="ext-summary" data-i="' + i + '" value="' + escapeHtml(ext.container_summary || '') + '"></div>' +
+                    '<div class="form-group"><label>Portion</label><input type="text" class="ext-portion" data-i="' + i + '" value="' + escapeHtml(ext.portion || '') + '"></div>' +
+                    '<button type="button" class="btn-small btn-danger remove-extent" data-i="' + i + '">Remove</button>';
+                extContainer.appendChild(block);
+            });
+
+            const dates = record.dates || [];
+            const dateContainer = document.getElementById('datesContainer');
+            dateContainer.innerHTML = '';
+            dates.forEach((d, i) => {
+                const block = document.createElement('div');
+                block.className = 'section-block';
+                block.innerHTML = '<h4>Date ' + (i + 1) + '</h4>' +
+                    '<div class="form-group"><label>Expression</label><input type="text" class="date-expression" data-i="' + i + '" value="' + escapeHtml(d.expression || '') + '" placeholder="e.g. 1924-1950"></div>' +
+                    '<div class="form-group"><label>Begin</label><input type="text" class="date-begin" data-i="' + i + '" value="' + escapeHtml(d.begin || '') + '"></div>' +
+                    '<div class="form-group"><label>End</label><input type="text" class="date-end" data-i="' + i + '" value="' + escapeHtml(d.end || '') + '"></div>' +
+                    '<div class="form-group"><label>Label</label><input type="text" class="date-label" data-i="' + i + '" value="' + escapeHtml(d.label || '') + '" placeholder="e.g. creation, accumulation"></div>' +
+                    '<div class="form-group"><label>Type</label><input type="text" class="date-type" data-i="' + i + '" value="' + escapeHtml(d.date_type || '') + '" placeholder="e.g. inclusive, single"></div>' +
+                    '<button type="button" class="btn-small btn-danger remove-date" data-i="' + i + '">Remove</button>';
+                dateContainer.appendChild(block);
+            });
+
+            document.getElementById('editFindingAidStatus').value = record.finding_aid_status || '';
+            document.getElementById('editFindingAidLanguage').value = record.finding_aid_language || '';
+            document.getElementById('editFindingAidScript').value = record.finding_aid_script || '';
+            document.getElementById('editRepoNote').value = record.repository_processing_note || '';
+            document.getElementById('editEadId').value = record.ead_id || '';
+            document.getElementById('editEadLocation').value = record.ead_location || '';
+
+            const notes = record.notes || [];
+            const noteSummary = document.getElementById('notesSummary');
+            if (notes.length === 0) {
+                noteSummary.innerHTML = '<p>No notes.</p>';
+            } else {
+                noteSummary.innerHTML = notes.map((n, i) => {
+                    const type = n.type || n.jsonmodel_type || 'note';
+                    let content = '';
+                    if (n.jsonmodel_type === 'note_singlepart' && n.content) {
+                        const c = n.content;
+                        content = Array.isArray(c) && c[0] ? (typeof c[0] === 'object' ? (c[0].content || '') : String(c[0])) : String(c);
+                    } else if (n.subnotes && n.subnotes.length) {
+                        content = n.subnotes.map(s => s.content || '').filter(Boolean).join(' ');
+                    }
+                    if (content && content.length > 120) content = content.substring(0, 120) + '…';
+                    return '<div class="note-item"><strong>' + escapeHtml(type) + '</strong>: ' + escapeHtml(content || '—') + '</div>';
+                }).join('');
+            }
+
+            bindExtentDateButtons(record);
+        }
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            const div = document.createElement('div');
+            div.textContent = s;
+            return div.innerHTML;
+        }
+
+        function bindExtentDateButtons(record) {
+            document.getElementById('addExtentBtn').onclick = () => {
+                if (!currentRecord.extents) currentRecord.extents = [];
+                currentRecord.extents.push({
+                    lock_version: 0,
+                    number: '',
+                    extent_type: 'linear feet',
+                    jsonmodel_type: 'extent',
+                    container_summary: '',
+                    portion: ''
+                });
+                renderAllEditSections(currentRecord);
+            };
+            document.getElementById('addDateBtn').onclick = () => {
+                if (!currentRecord.dates) currentRecord.dates = [];
+                currentRecord.dates.push({
+                    lock_version: 0,
+                    expression: '',
+                    begin: '',
+                    end: '',
+                    date_type: 'inclusive',
+                    label: 'creation',
+                    jsonmodel_type: 'date'
+                });
+                renderAllEditSections(currentRecord);
+            };
+            document.querySelectorAll('.remove-extent').forEach(btn => {
+                btn.onclick = () => {
+                    const i = parseInt(btn.getAttribute('data-i'), 10);
+                    currentRecord.extents.splice(i, 1);
+                    renderAllEditSections(currentRecord);
+                };
+            });
+            document.querySelectorAll('.remove-date').forEach(btn => {
+                btn.onclick = () => {
+                    const i = parseInt(btn.getAttribute('data-i'), 10);
+                    currentRecord.dates.splice(i, 1);
+                    renderAllEditSections(currentRecord);
+                };
+            });
+        }
+
+        function collectFormIntoRecord() {
+            if (!currentRecord) return;
+            currentRecord.title = document.getElementById('editTitle').value;
+            currentRecord.finding_aid_title = document.getElementById('editFindingAidTitle').value;
+            currentRecord.finding_aid_filing_title = document.getElementById('editFilingTitle').value;
+
+            ID_FIELDS.forEach(f => {
+                const el = document.getElementById('edit_' + f);
+                if (el) currentRecord[f] = el.value;
+            });
+
+            const extents = currentRecord.extents || [];
+            const extRoot = document.getElementById('extentsContainer');
+            extents.forEach((ext, i) => {
+                const q = (cls) => extRoot && extRoot.querySelector('.' + cls + '[data-i="' + i + '"]');
+                const num = q('ext-number'); const typ = q('ext-type'); const sum = q('ext-summary'); const por = q('ext-portion');
+                if (num) ext.number = num.value;
+                if (typ) ext.extent_type = typ.value;
+                if (sum) ext.container_summary = sum.value;
+                if (por) ext.portion = por.value;
+            });
+
+            const dates = currentRecord.dates || [];
+            const dateRoot = document.getElementById('datesContainer');
+            dates.forEach((d, i) => {
+                const q = (cls) => dateRoot && dateRoot.querySelector('.' + cls + '[data-i="' + i + '"]');
+                const ex = q('date-expression'); const be = q('date-begin'); const en = q('date-end');
+                const la = q('date-label'); const ty = q('date-type');
+                if (ex) d.expression = ex.value;
+                if (be) d.begin = be.value;
+                if (en) d.end = en.value;
+                if (la) d.label = la.value;
+                if (ty) d.date_type = ty.value;
+            });
+
+            currentRecord.finding_aid_status = document.getElementById('editFindingAidStatus').value;
+            currentRecord.finding_aid_language = document.getElementById('editFindingAidLanguage').value;
+            currentRecord.finding_aid_script = document.getElementById('editFindingAidScript').value;
+            currentRecord.repository_processing_note = document.getElementById('editRepoNote').value;
+            currentRecord.ead_id = document.getElementById('editEadId').value;
+            currentRecord.ead_location = document.getElementById('editEadLocation').value;
+        }
+
+        document.getElementById('saveBtn').addEventListener('click', async () => {
+            if (!currentRecord || !currentResourceId) return;
+            collectFormIntoRecord();
+            const statusDiv = document.getElementById('saveStatus');
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            statusDiv.innerHTML = '<div class="status info">Saving...</div>';
+            try {
+                const res = await fetch('/api/resource/' + encodeURIComponent(currentResourceId) + '/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record: currentRecord })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    statusDiv.innerHTML = '<div class="status success">✓ ' + (result.message || 'Changes saved successfully') + '</div>';
+                    currentRecord = result.record || currentRecord;
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">✗ ' + (result.error || 'Save failed') + '</div>';
+                }
+            } catch (err) {
+                statusDiv.innerHTML = '<div class="status error">✗ ' + err.message + '</div>';
+            }
+            btn.disabled = false;
+        });
+
+        document.getElementById('publishArchivesWestBtn').addEventListener('click', async () => {
+            if (!currentResourceId) return;
+            const resultEl = document.getElementById('externalPublishResult');
+            resultEl.innerHTML = '<div class="status info">Publishing to Archives West...</div>';
+            try {
+                const res = await fetch('/api/resource/' + encodeURIComponent(currentResourceId) + '/publish-archives-west', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+                const data = await res.json();
+                if (data.success) resultEl.innerHTML = '<div class="status success">✓ ' + (data.message || 'Done') + '</div>';
+                else resultEl.innerHTML = '<div class="status error">✗ ' + (data.error || 'Failed') + '</div>';
+            } catch (e) {
+                document.getElementById('externalPublishResult').innerHTML = '<div class="status error">✗ ' + e.message + '</div>';
+            }
+        });
+        document.getElementById('publishMarcBtn').addEventListener('click', async () => {
+            if (!currentResourceId) return;
+            const resultEl = document.getElementById('externalPublishResult');
+            resultEl.innerHTML = '<div class="status info">Creating/updating MARC record...</div>';
+            try {
+                const res = await fetch('/api/resource/' + encodeURIComponent(currentResourceId) + '/publish-marc', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+                const data = await res.json();
+                if (data.success) resultEl.innerHTML = '<div class="status success">✓ ' + (data.message || 'Done') + '</div>';
+                else resultEl.innerHTML = '<div class="status error">✗ ' + (data.error || 'Failed') + '</div>';
+            } catch (e) {
+                document.getElementById('externalPublishResult').innerHTML = '<div class="status error">✗ ' + e.message + '</div>';
+            }
+        });
+
+        document.getElementById('runInventoryToolBtn').addEventListener('click', async () => {
+            if (!currentResourceId) return;
+            const resultEl = document.getElementById('inventorySyncResult');
+            const toolNumber = parseInt(document.getElementById('inventoryToolSelect').value, 10);
+            resultEl.innerHTML = '<div class="status info">Running tool ' + toolNumber + '...</div>';
+            try {
+                const res = await fetch('/api/resource/' + encodeURIComponent(currentResourceId) + '/inventory-sync', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tool_number: toolNumber })
+                });
+                const data = await res.json();
+                if (data.success) resultEl.innerHTML = '<div class="status success">✓ ' + (data.message || 'Done') + '</div>';
+                else resultEl.innerHTML = '<div class="status error">✗ ' + (data.error || 'Failed') + '</div>';
+            } catch (e) {
+                document.getElementById('inventorySyncResult').innerHTML = '<div class="status error">✗ ' + e.message + '</div>';
+            }
+        });
+        document.getElementById('runInventorySequenceBtn').addEventListener('click', async () => {
+            if (!currentResourceId) return;
+            const resultEl = document.getElementById('inventorySyncResult');
+            resultEl.innerHTML = '<div class="status info">Running sequence (1, 2, 6). This may take a minute...</div>';
+            try {
+                const res = await fetch('/api/resource/' + encodeURIComponent(currentResourceId) + '/inventory-sync', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ run_sequence: true })
+                });
+                const data = await res.json();
+                if (data.success) resultEl.innerHTML = '<div class="status success">✓ ' + (data.message || 'Done') + '</div>';
+                else resultEl.innerHTML = '<div class="status error">✗ ' + (data.error || 'Failed') + '</div>';
+            } catch (e) {
+                document.getElementById('inventorySyncResult').innerHTML = '<div class="status error">✗ ' + e.message + '</div>';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+    "lock_version": 0,
+    "suppressed": false,
+    "outcome_note": "The following subjects and or agents were linked to this record using the Annif based scua_subject_suggester (https://github.com/example/archivesspace-subject-suggester): /agent_corporate_entity/895, /subjects/6513, /subjects/24331, /subjects/24306",
+    "created_by": "archivist",
+    "last_modified_by": "archivist",
+    "create_time": "2026-01-12T18:19:32Z",
+    "system_mtime": "2026-01-12T18:19:32Z",
+    "user_mtime": "2026-01-12T18:19:32Z",
+    "event_type": "AI Subjects Agents added",
+    "outcome": "pass",
+    "jsonmodel_type": "event",
+    "external_ids": [],
+    "external_documents": [],
+    "linked_agents": [
+        {
+            "role": "executing_program",
+            "ref": "/agents/people/1"
+        }
+    ],
+    "linked_records": [
+        {
+            "role": "source",
+            "ref": "/repositories/2/resources/2558"
+        }
+    ],
+    "uri": "/repositories/2/events/48813",
+    "repository": {
+        "ref": "/repositories/2"
+    },
+    "date": {
+        "lock_version": 0,
+        "begin": "2025-12-29",
+        "created_by": "archivist",
+        "last_modified_by": "archivist",
+        "create_time": "2026-01-12T18:19:32Z",
+        "system_mtime": "2026-01-12T18:19:32Z",
+        "user_mtime": "2026-01-12T18:19:32Z",
+        "date_type": "single",
+        "label": "agent_relation",
+        "jsonmodel_type": "date"
+    }
+}
