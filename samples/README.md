@@ -1,40 +1,30 @@
 # Samples Directory
 
-This directory contains sample data files used for testing and development of the ArchivesSpace Resource Publisher.
+Sample and template files for configuration, Annif/event shapes, and subject selection.
 
-## Sample Files
+## Files
 
-### Complete ArchivesSpace Records
-- **`complete_sample.json`** - Complete ArchivesSpace resource record (original)
-- **`complete_sample2.json`** - Complete ArchivesSpace resource record with subjects
-- **`complete_sample3.json`** - Complete ArchivesSpace resource record with acqinfo note
-- **`unprocessed_sample.json`** - Unprocessed ArchivesSpace resource record
+### Configuration / reference
 
-### Individual Component Samples
-- **`sample_agent.json`** - Sample agent record
-- **`sample_subject.json`** - Sample subject record
-- **`sample_top_container.json`** - Sample top container record
+| File | Purpose |
+|------|---------|
+| **`arks.csv.example`** | Template for ARK identifiers — copy to `data/arks.csv` and add your ARKs (one per line, without the `ark:/` prefix) |
+| **`subject_dictionary.csv`** | Numbered subject list used by subjects review in **dictionary** mode |
 
-### Configuration Samples
-- **`arks.csv.example`** - Example template for ARK identifiers (copy to `data/arks.csv`)
-- **`subject_dictionary.csv`** - Sample subject dictionary for subject selection
+### Event samples
+
+| File | Purpose |
+|------|---------|
+| **`ai_subj_event_sample.json`** | Example ArchivesSpace event shape for AI subjects/agents attribution |
+| **`scripted_revision_event_sample.json`** | Example scripted revision event shape |
 
 ## Usage
 
-These files are used by:
-- Test scripts in the `tests/` directory
-- Development and debugging
-- Documentation examples
-- Integration testing
-
-## File Formats
-
-- **JSON files**: ArchivesSpace API response format
-- **CSV files**: Configuration and reference data
+- **ARKs**: `cp samples/arks.csv.example data/arks.csv`, then edit `data/arks.csv`
+- **Subjects**: loaded by `processors/subject_processor.py` when `SUBJECT_PROCESSOR_MODE` is unset or `dictionary`
+- **Event samples**: reference for `core/event_creator.py` and related tests — not loaded automatically at runtime
 
 ## Notes
 
-- These are sample files and should not contain real production data
-- Files may be updated as the application evolves
-- Use these files as templates for your own data structures
-- Always validate data structure before using in production
+- Do not put production credentials or institution-specific secrets in this folder
+- Prefer validating JSON against a live ArchivesSpace response before relying on sample shapes in new code

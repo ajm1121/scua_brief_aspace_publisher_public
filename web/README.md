@@ -1,6 +1,6 @@
 # ArchivesSpace Resource Publisher — Web Interface (Experimental)
 
-A local browser-based UI for the Resource Publisher workflow. It is intended for users who prefer a web interface over the command line. **It does not replace or change the command-line tool.**
+A local browser-based UI for parts of the Resource Publisher workflow. It is intended for users who prefer a web interface over the command line. **It does not replace or change the CLI** (`python main.py`).
 
 ## Running the web interface
 
@@ -8,7 +8,7 @@ A local browser-based UI for the Resource Publisher workflow. It is intended for
    ```bash
    pip install -r requirements.txt
    ```
-2. (Optional) Copy `env.example` to `.env` and set `AS_BASE_URL`, `AS_USERNAME`, `AS_PASSWORD` so the login form can be pre-filled or used without typing credentials each time.
+2. Copy `env.example` to `.env` and set at least `AS_BASE_URL`, `AS_USERNAME`, `AS_PASSWORD`.
 3. Start the web app:
    ```bash
    python web/app.py
@@ -17,31 +17,35 @@ A local browser-based UI for the Resource Publisher workflow. It is intended for
 
 Optional in `.env`:
 
-- `FLASK_PORT` — Port for the web app (default: 5002).
-- `FLASK_SECRET_KEY` — Secret key for session cookies (set in production).
-- `FLASK_DEBUG` — Set to `true` for debug mode.
+| Variable | Purpose |
+|----------|---------|
+| `FLASK_PORT` | Port (default: `5002`) |
+| `FLASK_SECRET_KEY` | Session cookie secret (set for shared/production use) |
+| `FLASK_DEBUG` | Set to `true` for Flask debug mode |
 
-## What the web UI does today
+## What the web UI supports
 
-- **Login** — Connect to ArchivesSpace (credentials can come from the form or from `.env`).
-- **Load resource** — Enter a resource ID (and optional repository ID) and load the record.
-- **View** — See collection information (title, EAD ID, level, publish status, subject/agent counts).
-- **Edit** — Update:
-  - **Title** — Title, finding aid title, finding aid filing title
-  - **Call number / Identifier** — id_0, id_1, id_2, id_3
-  - **Extent** — Number, type, container summary, portion (add/remove multiple)
-  - **Dates** — Expression, begin, end, label, type (add/remove multiple)
-  - **Finding aid status** — Preliminary / Complete / New materials received
-  - **Language & script** — Finding aid language and script codes
-  - **Repository processing note** — Free text
-  - **EAD ID & location** — EAD ID and EAD location URL
-- **Notes** — Read-only summary of existing notes (edit notes in the CLI or in ArchivesSpace).
-- **External publishing** — Buttons to **Publish to Archives West** and **Create/update MARC record**. Requires `AS_PUB_AUTH_URL`, `AS_PUB_ARCHIVES_WEST_URL`, and `AS_PUB_MARC_URL` in `.env`. Successful publishes create the appropriate events (EAD published/revised, MARC published/revised) in ArchivesSpace.
-- **Inventory sync** — Run Alma/ArchivesSpace inventory tools: choose a tool (1–6) and click **Run selected tool**, or click **Run sequence (1, 2, 6)** to run tools 1, 2, and 6 in order. Requires the `inventory_sync` directory and Alma configuration.
-- **Save** — Post the full updated record back to ArchivesSpace.
+- **Login** — ArchivesSpace (form and/or `.env`)
+- **Load resource** — Resource ID (and optional repository ID)
+- **View** — Title, EAD ID, level, publish status, subject/agent counts
+- **Edit**
+  - Title / finding aid title / filing title
+  - Call number identifiers (`id_0`–`id_3`)
+  - Extents (add/remove)
+  - Dates (add/remove)
+  - Finding aid status
+  - Language and script
+  - Repository processing note
+  - EAD ID and location
+- **Notes** — Read-only summary (use the CLI or ArchivesSpace for full note review)
+- **Save** — POST the updated resource back to ArchivesSpace
+- **External publishing** — Publish to Archives West; create/update MARC. Calls the [AspacePublisher](https://github.com/uoregon-libraries/aspace_publisher) service; set `AS_PUB_AUTH_URL`, `AS_PUB_ARCHIVES_WEST_URL`, and `AS_PUB_MARC_URL` to that service’s endpoints. Successful runs create the matching ArchivesSpace events (EAD / MARC published or revised)
+- **Inventory sync** — Tools **1–6**, or **Run sequence (1, 2, 6)**. Requires Alma settings in `.env` and the `inventory_sync/` package. See [`../inventory_sync/README.md`](../inventory_sync/README.md)
+
+Not all CLI processors are available in the UI (for example full interactive notes, Annif subject/agent flows, and rights statements). Prefer `python main.py` for the complete publish-prep path.
 
 ## Security
 
-- The app binds to `127.0.0.1` by default (local only).
-- Passwords are sent to your ArchivesSpace instance and are stored in the server session only for the duration of your browser session.
-- For shared or production use, run behind HTTPS and set a strong `FLASK_SECRET_KEY`.
+- Binds to `127.0.0.1` by default (local only)
+- Passwords go to your ArchivesSpace instance and are kept in the server session for the browser session only
+- For shared or production use, run behind HTTPS and set a strong `FLASK_SECRET_KEY`

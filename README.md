@@ -1,483 +1,292 @@
 # ArchivesSpace Resource Publisher
 
-A Python application for reviewing and updating ArchivesSpace resource records to prepare them for publication. This tool provides an interactive interface for checking and updating various aspects of archival collection records.
+A Python toolkit for reviewing and updating ArchivesSpace collection-level resource records before publication. It includes an interactive CLI, an experimental browser UI, optional Annif subject/agent suggestions, Alma inventory sync tools, and Archives West / MARC external publishing.
 
-## 🏗️ **Project Structure**
-
-The application has been modularized for better maintainability and extensibility. Here's how it's organized:
+## Project Structure
 
 ```
-scua_brief_aspace_publisher/
-├── main.py                     # Main application entry point
-├── core/                       # Core functionality
-│   ├── __init__.py
-│   ├── aspace_client.py       # ArchivesSpace API interactions
-│   ├── event_creator.py       # Event record creation
-│   └── external_publisher.py  # External publishing services
-├── processors/                 # Data processing modules
-│   ├── __init__.py
-│   ├── title_processor.py     # Title field processing
-│   ├── date_processor.py      # Date field processing
-│   ├── instance_processor.py  # Instance and container processing
-│   ├── agent_processor.py     # Agent record processing
-│   ├── subject_processor.py   # Subject record processing
-│   ├── extent_processor.py    # Extent information processing
-│   ├── call_number_processor.py # Call number processing
-│   ├── ead_processor.py       # EAD ID and location processing
-│   ├── language_processor.py  # Language and script processing
-│   ├── status_processor.py    # Finding aid status processing
-│   ├── external_publishing_processor.py # External publishing workflow
-│   └── inventory_sync_processor.py # Inventory synchronization
-├── templates/                  # Template generation
-│   ├── __init__.py
-│   ├── note_templates.py      # Note creation templates
-│   └── rights_templates.py    # Rights statement templates
-├── utils/                      # Utility functions
-│   ├── __init__.py
-│   ├── formatters.py          # Data formatting utilities
-│   ├── validators.py          # Data validation utilities
-│   ├── publishing_helpers.py   # Publishing field update utilities
-│   ├── logging_utils.py        # Logging utilities
-│   └── ark_manager.py         # ARK identifier management
-├── config/                     # Configuration files
-│   └── __init__.py
-├── login_materials/            # Authentication files
-│   └── config.py.example.txt  # Example configuration
-├── data/                       # Runtime data files
-│   └── arks.csv                # ARK identifiers (copy from samples/arks.csv.example)
-├── samples/                    # Sample data files
-│   ├── complete_sample*.json   # Complete ArchivesSpace records
-│   ├── sample_*.json           # Individual component samples
-│   ├── arks.csv.example        # ARK identifiers template (copy to data/arks.csv)
-│   └── subject_dictionary.csv  # Subject dictionary for selection
-├── web/                        # Browser UI (experimental)
-│   ├── app.py                  # Flask app entry point
-│   ├── README.md               # Web interface docs
-│   └── templates/
-│       └── index.html          # Single-page UI
-├── tests/                      # Test scripts and debugging tools
-│   ├── test_*.py               # Test scripts for all functionality
-│   └── debug_*.py              # Debug scripts for troubleshooting
-├── docs/                       # Documentation
-│   ├── ANNIF_INTEGRATION.md
-│   ├── GETTING_STARTED_WITH_ANNIF.md
-│   └── archive/                # Historical/internal docs (moved out of the way)
-├── inventory_sync/             # Inventory synchronization tools
-│   └── [various sync modules]
-├── event.json                  # Event record template
-├── requirements.txt            # Python dependencies
-├── env.example                 # Environment variables example
-└── .gitignore                  # Git ignore rules
+scua_brief_aspace_publisher_public/
+├── main.py                          # CLI entry point
+├── core/                            # ArchivesSpace API, events, external publishing
+│   ├── aspace_client.py
+│   ├── event_creator.py
+│   └── external_publisher.py
+├── processors/                      # One module per review step (+ Annif / inventory)
+│   ├── title_processor.py
+│   ├── call_number_processor.py
+│   ├── extent_processor.py
+│   ├── subject_processor.py         # Dictionary or Annif mode
+│   ├── agent_processor.py           # Standard or Annif mode
+│   ├── instance_processor.py
+│   ├── date_processor.py
+│   ├── language_processor.py
+│   ├── status_processor.py
+│   ├── ead_processor.py
+│   ├── annif_client.py              # Annif REST client
+│   ├── mllm_subject_helper.py       # Legacy/experimental helpers
+│   ├── external_publishing_processor.py
+│   └── inventory_sync_processor.py  # Post-publish Alma sync menu
+├── templates/
+│   ├── note_templates.py
+│   └── rights_templates.py
+├── utils/
+│   ├── formatters.py
+│   ├── validators.py
+│   ├── publishing_helpers.py        # Finding aid author/date on publish
+│   ├── logging_utils.py
+│   ├── ark_manager.py
+│   └── progress_manager.py          # Mid-run progress backups
+├── inventory_sync/                  # Alma ↔ ArchivesSpace tools (see inventory_sync/README.md)
+├── web/                             # Experimental Flask UI (see web/README.md)
+├── samples/                         # Templates and sample data
+├── data/                            # Runtime data (arks.csv; gitignored)
+├── login_materials/                 # Session token written at login
+├── tests/                           # Standalone test/debug scripts
+├── docs/                            # Annif setup docs
+├── env.example                      # Copy to .env
+├── requirements.txt
+├── event.json
+├── PUBLISHING_PUBLIC.md             # Notes on the public release tree
+└── LICENSE
 ```
 
-## 🚀 **Getting Started**
+## Getting Started
 
 ### Prerequisites
 
 - Python 3.7 or higher
-- Access to ArchivesSpace API
-- Required Python packages (see installation)
+- ArchivesSpace API access
+- Optional: Alma API access (inventory sync), Annif Docker stack (AI subjects/agents), external publishing URLs (Archives West / MARC)
 
 ### Documentation
 
-- **Annif integration overview**: `docs/ANNIF_INTEGRATION.md`
-- **Annif setup step-by-step**: `docs/GETTING_STARTED_WITH_ANNIF.md`
-- **Archived/internal project notes**: `docs/archive/`
+- **Annif overview**: [`docs/ANNIF_INTEGRATION.md`](docs/ANNIF_INTEGRATION.md)
+- **Annif setup**: [`docs/GETTING_STARTED_WITH_ANNIF.md`](docs/GETTING_STARTED_WITH_ANNIF.md)
+- **Inventory sync tools**: [`inventory_sync/README.md`](inventory_sync/README.md)
+- **Web UI**: [`web/README.md`](web/README.md)
+- **External publishing service** (Archives West / OCLC MARC): [uoregon-libraries/aspace_publisher](https://github.com/uoregon-libraries/aspace_publisher)
 
 ### Installation
 
-1. **Clone or download the project** to your local machine
+1. **Clone or download** the project.
 
-2. **Set up your environment** (all authentication uses `.env`):
+2. **Configure credentials** (all auth uses `.env` — no separate config file):
    ```bash
-   # Copy the example environment file
    cp env.example .env
-   
-   # Edit .env with your credentials:
-   #   AS_BASE_URL, AS_USERNAME, AS_PASSWORD  (ArchivesSpace)
-   #   ALMA_BASE_URL, ALMA_API_KEY           (for inventory sync, if used)
-   # No separate config file is required; the main app and inventory_sync both read from .env
    ```
+   Edit `.env` and set at least:
+   - `AS_BASE_URL`, `AS_USERNAME`, `AS_PASSWORD`
+   - Optionally `ALMA_BASE_URL`, `ALMA_API_KEY` for inventory sync
+   - Optionally `AS_PUB_AUTH_URL`, `AS_PUB_ARCHIVES_WEST_URL`, `AS_PUB_MARC_URL` for external publishing
+   - Optionally Annif settings (`SUBJECT_PROCESSOR_MODE`, `AGENT_PROCESSOR_MODE`, `ANNIF_*`) — see `env.example`
 
-3. **Set up ARK identifiers** (required for EAD location generation):
+3. **Set up ARK identifiers** (needed for EAD location generation):
    ```bash
-   # Create the data directory (if it doesn't exist)
-   mkdir data
-   
-   # Copy the ARK template
+   mkdir -p data
    cp samples/arks.csv.example data/arks.csv
-   
-   # Edit data/arks.csv with your own ARK identifiers
-   # Format: One ARK identifier per line (without the ark:/ prefix)
-   # Example: 80444/xv340627
    ```
+   Add one ARK per line **without** the `ark:/` prefix (example: `80444/xv340627`).
 
-4. **Configure external publishing** (optional):
-   ```bash
-   # Edit .env to add external publishing URLs
-   # These are required for Archives West and MARC publishing
-   ```
-
-5. **Install required packages** (if not already installed):
+4. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
-   
-   Or install manually:
-   ```bash
-   pip install requests python-dotenv
-   ```
+   (`requests`, `python-dotenv`, `flask`)
 
-### Running the Application
+### Running the CLI
 
 ```bash
 python main.py
 ```
 
 The application will:
-1. Prompt you to log into ArchivesSpace
-2. Ask for a resource ID to process
-3. Offer an optional processor-selection menu (run all processors, or a comma-separated subset)
-4. Guide you through reviewing and updating the selected aspects of the record
 
-#### Running only specific processors
+1. Log into ArchivesSpace using credentials from `.env` (session saved under `login_materials/current_sess.txt`)
+2. Ask for a resource ID
+3. Offer to restore from a progress backup if one exists
+4. Warn if the resource tree has children or is already published
+5. Show a **processor selection** menu (run all, or a subset)
+6. Walk through the selected review steps, saving progress after each
+7. Prompt to save, publish, run external publishing, and/or inventory sync
+8. Ask whether to process another collection
 
-After the resource is loaded and collection info is displayed, you can choose:
-- **`0` or Enter**: run the full tool (all processors)
-- **Comma-separated numbers** (example: `1,4,5`): run only those processors, in normal order
+#### Processor selection
+
+After the resource loads:
+
+| Input | Behavior |
+|-------|----------|
+| `0`, Enter, or `all` | Run all processors |
+| `1,4,5` (example) | Run only those processors, in normal order |
+
+#### Processors (in order)
+
+| # | Label | What it does |
+|---|--------|--------------|
+| 1 | Title | Main title, finding aid title, filing title (smart personal-name filing titles) |
+| 2 | Call number | Identifier fields (`id_0`–`id_3`) |
+| 3 | Extent | Physical extent statements |
+| 4 | Notes | Required notes, templates, summary, optional restart |
+| 5 | Subjects | Review/add subjects (dictionary CSV, or Annif if enabled) |
+| 6 | Agents | Review agents; optionally publish unpublished ones (or Annif suggestions) |
+| 7 | Instances | Containers / top containers |
+| 8 | Dates | Creation/bulk dates and expressions |
+| 9 | Language/script | Finding aid language and script |
+| 10 | Repository processing note | Free-text processing note |
+| 11 | Finding aid status | Controlled vocabulary |
+| 12 | Rights statements | Default rights templates |
+| 13 | EAD ID | EAD ID and location with ARK assignment/verification |
+
+Notes review, rights statements, and repository processing note live in `main.py` / `templates/`; the rest are dedicated modules under `processors/`.
 
 ### Web interface (experimental)
-
-A local browser-based UI is available for users who prefer not to use the command line. It does not replace or change the CLI.
 
 ```bash
 python web/app.py
 ```
 
-Then open **http://127.0.0.1:5002** in your browser. You can log in, load a resource by ID, edit title/finding aid/filing title fields, and save. See `web/README.md` for details and optional `.env` settings (`FLASK_PORT`, `FLASK_SECRET_KEY`).
+Open **http://127.0.0.1:5002**. Supports login, load/save, many field edits, Archives West / MARC publish, and inventory sync. Notes are largely read-only in the UI — use the CLI for full note review. See [`web/README.md`](web/README.md).
 
-### Testing
+Optional `.env`: `FLASK_PORT`, `FLASK_SECRET_KEY`, `FLASK_DEBUG`.
 
-The project includes test scripts for various functionality:
+## What the Toolkit Does
 
-**Event Creation Testing:**
+### Core record review
+
+- **Titles**: Main, finding aid, and filing titles with personal-name filing suggestions (e.g. “John Smith papers” → “Smith (John) papers”)
+- **Dates, extents, call numbers, language/script, finding aid status**
+- **EAD ID and location**: ARK pool in `data/arks.csv`, suggestion when blank, return unused ARKs, placeholder detection, always verify location
+- **Repository processing note**
+
+### Notes and rights
+
+- Required notes checked: abstract, accessrestrict, prefercite, processinfo, userestrict, arrangement, acqinfo
+- Additional templates available: bioghist, scopecontent, physdesc, and related note builders
+- Full content display, template overwrite options for access/use restrictions, end-of-review summary and restart
+- Malformed-note cleanup before save (including abstract singlepart structure)
+- Rights statement templates
+
+### Linked records
+
+- **Subjects**: Dictionary mode (`samples/subject_dictionary.csv`) or **Annif** mode (`SUBJECT_PROCESSOR_MODE=annif`)
+- **Agents**: Standard review/publish, or **Annif** suggestions (`AGENT_PROCESSOR_MODE=annif`)
+- **Instances**: Top container review and editing
+
+### Publishing and events
+
+- Save to ArchivesSpace; optional publish with finding aid author/date updates (`utils/publishing_helpers.py`)
+- **Scripted revision** event after successful save/publish
+- **Archives West** and **MARC** external publishing via the campus [AspacePublisher](https://github.com/uoregon-libraries/aspace_publisher) service (Go/Echo endpoints for EAD upload and OCLC MARC). Point `AS_PUB_*` in `.env` at that service’s auth, EAD upload, and MARC URLs
+- Events for EAD published/revised and MARC published/revised
+- **AI subjects/agents** event when Annif URIs were added during the run
+
+### Progress recovery
+
+After each processor, state is written under `progress_backups/`. On the next run for the same resource ID, you can restore and continue.
+
+### Inventory sync (Alma)
+
+After publishing (CLI or web), you can run Alma ↔ ArchivesSpace tools:
+
+| Tool | Purpose |
+|------|---------|
+| 1 | Match top-container barcodes → Alma; write `ils_item_id` / `ils_holding_id` |
+| 2 | Create/update Alma item descriptions from ArchivesSpace (incl. boundwiths) |
+| 3 | Delete Alma items with no matching ArchivesSpace top container |
+| 4 | Same scan as 3, **report only** (`summary_report.csv`) |
+| 5 | Create Alma suppressed bib + holdings for a boundwith top container |
+| 6 | Update Alma 866 holding note from ArchivesSpace publish status |
+| 8 | Sequence: **1 → (5s wait) → 2 → 6** |
+
+Tools 1–4 and 6 use the current resource ID automatically; tool 5 prompts for a top container ID. Details and standalone usage: [`inventory_sync/README.md`](inventory_sync/README.md).
+
+Prerequisite for sync: MARC should already be in Alma so the resource’s `user_defined.string_2` (MMS) is populated.
+
+### Annif (optional)
+
+With a local Annif Docker stack and `.env` set to Annif mode, subjects and agents can be suggested from finding-aid text. See the docs under `docs/` and the Annif section of `env.example`.
+
+## How It Works
+
+### Architecture
+
+- **`core/`** — API client (login, GET/POST, session file), external publisher, event creation
+- **`processors/`** — Interactive review steps; Annif client; inventory sync menu runner
+- **`templates/`** — Note and rights builders
+- **`utils/`** — Formatting, validation, ARKs, progress backups, publishing field helpers, logging
+
+### Typical workflow
+
+```text
+Login (.env) → resource ID → optional progress restore
+  → processor selection (1–13)
+  → save? → publish? → scripted revision event
+  → Archives West / MARC? → publish events
+  → inventory sync? (tools 1–6 or sequence 8)
+  → processing_log.csv → another collection?
+```
+
+## Usage Notes
+
+### Processing a collection
+
+1. Ensure `.env` and `data/arks.csv` are set up
+2. `python main.py`
+3. Enter the resource ID
+4. Optionally select processors (or run the full tool)
+5. Follow prompts; save and publish when ready
+6. Optionally run external publishing and/or inventory sync
+
+### Publishing field updates
+
+On publish:
+
+- **Finding aid author**: blank → “Finding aid prepared by staff”; else appends “, updated by staff” if not already present
+- **Finding aid date**: blank → current year; else appends “; current_year” if missing
+
+### ARK management
+
+- Copy `samples/arks.csv.example` → `data/arks.csv` and add your ARKs
+- Used ARKs are removed from the CSV; declined suggestions are returned
+- EAD location is always verified, even when EAD ID is confirmed
+
+## Testing
+
+Standalone scripts under `tests/` (not a formal pytest suite). Examples:
+
 ```bash
 python tests/test_event_creation.py
-```
-
-**ARK Functionality Testing:**
-```bash
 python tests/test_ark_functionality.py
-```
-
-**Note Validation Testing:**
-```bash
 python tests/test_note_validation.py
-```
-
-**Note Summary Testing:**
-```bash
-python tests/test_note_summary.py
-```
-
-**Note Restart Testing:**
-```bash
-python tests/test_note_restart.py
-```
-
-**Subject Enhancement Testing:**
-```bash
-python tests/test_subject_enhancement.py
-```
-
-**Subject Interaction Testing:**
-```bash
-python tests/test_subject_interaction.py
-```
-
-**Acqinfo Note Testing:**
-```bash
-python tests/test_acqinfo_note.py
-```
-
-**Inventory Sync Integration Testing:**
-```bash
-python tests/test_inventory_sync_integration.py
-```
-
-**EAD Location Fix Testing:**
-```bash
-python tests/test_ead_location_fix.py
-```
-
-**Publishing Field Updates Testing:**
-```bash
 python tests/test_publishing_fields.py
-```
-
-**Inventory Sync Session Testing:**
-```bash
 python tests/test_inventory_sync_integration.py
 ```
 
-These scripts allow you to test functionality independently of the main workflow.
+See [`tests/README.md`](tests/README.md) for the full list. Some tests need a live ArchivesSpace session and sample data under `samples/`.
 
-## 📋 **What the Application Does**
+## Development
 
-This tool helps archivists prepare ArchivesSpace resource records for publication by providing interactive review and update capabilities for:
+### Adding a processor
 
-### **Core Record Information**
-- **Title fields**: Main title, finding aid title, filing title with smart personal name formatting
-- **Date fields**: Creation dates, bulk dates, date expressions
-- **Call numbers**: Various identifier fields
-- **EAD ID and location**: EAD file identifier and URL location with automatic ARK assignment and verification
-- **Extent information**: Physical size and quantity descriptions
+1. Add a module under `processors/`
+2. Import and register it in the `processors` list in `main.py` (`resource_update`)
+3. Keep the `(record, optional_uris)` return pattern if you need Annif-style event tracking
 
-### **Notes Review**
-- **Required notes**: Abstract, access restrictions, preferred citation, processing info, use restrictions, arrangement, immediate source of acquisition, biographical/historical
-- **Template support**: Default templates for common note types
-- **Content review**: Full content display without truncation
-- **Special handling**: Always offers template overwrite for access and use restrictions
-- **Note summary**: Comprehensive display of all notes with content preview at end of review
-- **Review restart**: Option to restart the entire note review process after summary
+### Adding templates or utilities
 
-### **Linked Records Review**
-- **Subjects**: Review and manage subject headings with source and authority information
-- **Subject Dictionary**: Display numbered list of available subjects from samples/subject_dictionary.csv
-- **Subject Selection**: Add subjects by selecting numbers from the dictionary
-- **Agents**: Review people, organizations, and families with publishing status
-- **Instances**: Review physical container information and top container records
+Follow existing patterns in `templates/` and `utils/`.
 
-### **Technical Metadata**
-- **Language and script**: Finding aid language, script, and language materials
-- **Finding aid status**: Controlled vocabulary for description completeness
-- **Rights statements**: Copyright and usage information
+## Support
 
-### **External Publishing**
-- **Archives West Integration**: Publish to consortial repository
-- **MARC Record Generation**: Create or update MARC records
-- **Secure Configuration**: URLs stored in environment variables
+1. Check terminal error messages
+2. Review processor modules and `samples/` for expected shapes
+3. For Annif, confirm Docker and `ANNIF_BASE_URL` / project IDs
+4. For inventory sync, confirm Alma keys and that `user_defined.string_2` is set
 
-### **Event Creation**
-- **Automatic Event Tracking**: Creates ArchivesSpace event records after successful external publishing
-- **Smart Event Detection**: Automatically determines if it's a new publication or revision
-- **Event Types**: Archives West (EAD published/revised) and MARC (MARC published/revised) events
-- **Audit Trail**: Complete tracking of external publishing activities
+## License
 
-### **ARK Management**
-- **Automatic ARK Assignment**: Retrieves ARK identifiers from data/arks.csv for EAD locations
-- **Template Setup**: Users must copy samples/arks.csv.example to data/arks.csv and add their own ARKs
-- **URL Generation**: Creates valid Archives West ARK URLs automatically
-- **ARK Tracking**: Removes used ARKs from the CSV file to prevent duplicates
-- **ARK Suggestions**: Automatically suggests ARK URLs when EAD location is blank
-- **ARK Return**: Returns unused suggested ARKs back to the file
-- **Fallback Options**: Allows custom EAD location URLs if ARKs are unavailable
-- **Placeholder Detection**: Automatically detects and offers to fix placeholder EAD locations
-- **Always Verify**: Always prompts for EAD location verification, even when EAD ID is correct
-
-### **Note Validation**
-- **Automatic Cleanup**: Validates and removes malformed notes before saving
-- **Structure Validation**: Ensures notes have proper ArchivesSpace structure
-- **Error Prevention**: Prevents save errors caused by invalid note formats
-- **Content Verification**: Checks that notes have required content fields
-- **Abstract Note Fixing**: Automatically fixes abstract notes to use proper singlepart structure
-
-## 🔧 **How It Works**
-
-### **Modular Architecture**
-
-Each aspect of the record is handled by a specialized processor module:
-
-- **`title_processor.py`**: Handles title field validation and updates with smart filing title suggestions for personal names
-- **`date_processor.py`**: Manages date parsing, validation, and formatting
-- **`instance_processor.py`**: Reviews container information, retrieves top container records, and allows editing of instance fields
-- **`agent_processor.py`**: Manages agent records and offers publishing options
-- **`subject_processor.py`**: Reviews subject headings and their metadata
-- **`extent_processor.py`**: Handles physical extent information
-- **`call_number_processor.py`**: Manages identifier fields
-- **`ead_processor.py`**: Handles EAD ID and location fields with automatic ARK assignment from data/arks.csv. Always verifies EAD location and suggests ARKs when blank.
-- **`language_processor.py`**: Sets language and script defaults
-- **`status_processor.py`**: Manages finding aid status with controlled vocabulary
-- **`external_publishing_processor.py`**: Handles Archives West and MARC record publishing
-
-### **Template System**
-
-The `templates/` directory contains functions for generating standardized content:
-
-- **`note_templates.py`**: Creates notes with default templates and user customization
-- **`rights_templates.py`**: Generates rights statements and manages copyright information
-
-### **Utility Functions**
-
-The `utils/` directory provides shared functionality:
-
-- **`formatters.py`**: Formats data for display and handles note content extraction
-- **`validators.py`**: Validates data formats and controlled vocabularies
-
-### **API Integration**
-
-The `core/aspace_client.py` module handles all ArchivesSpace API interactions:
-
-- Authentication and session management
-- Record retrieval and updates
-- Error handling and response processing
-
-The `core/external_publisher.py` module handles external publishing services:
-
-- Archives West authentication and publishing
-- MARC record generation and updates
-- Secure session management for external services
-
-The `core/event_creator.py` module handles event record creation:
-
-- Automatic event creation after external publishing
-- Smart detection of new vs. revised publications
-- Event template management and customization
-
-## 🎯 **Key Features**
-
-### **Interactive Review Process**
-- Step-by-step guidance through each record section
-- Clear display of current values and available options
-- Confirmation prompts for all changes
-- Option to skip sections or keep current values
-- Optional processor-selection menu (run a subset of processors)
-
-### **Smart Defaults**
-- Automatic detection of missing required fields
-- Default templates for common note types
-- Standardized language and script settings
-- Controlled vocabulary for finding aid status
-- Smart filing title suggestions for personal names (e.g., "John Smith papers" → "Smith (John) papers")
-
-### **Error Handling**
-- Graceful handling of API errors
-- Fallback options when records can't be retrieved
-- Clear error messages and recovery suggestions
-
-### **Data Validation**
-- Format validation for dates, years, and identifiers
-- Controlled vocabulary enforcement
-- Required field checking
-
-### **External Publishing**
-- Archives West integration for consortial repository publishing
-- MARC record generation and updates
-- Secure authentication for external services
-- Automatic event creation for audit trail
-
-### **Event Creation**
-- Automatic ArchivesSpace event record creation
-- Smart detection of publication vs. revision events
-- Complete audit trail of external publishing activities
-- Template-based event generation with customization
-
-## 📝 **Usage Examples**
-
-### **Processing a New Collection**
-1. Run the application: `python main.py`
-2. Enter your ArchivesSpace credentials when prompted
-3. Enter the resource ID for the collection you want to process
-4. (Optional) Select which processors to run (or run the full tool)
-5. Follow the interactive prompts to review each section
-5. Save changes and optionally publish the record
-
-### **Adding Missing Notes**
-- The application will automatically detect missing required notes
-- Choose from default templates or enter custom content
-- Review and edit existing notes as needed
-
-### **Reviewing Linked Records**
-- Subjects: Review each subject heading and its metadata
-- Agents: Check publishing status and optionally publish unpublished agents
-- Instances: Review container information and top container details
-
-### **External Publishing**
-- Archives West: Publish to consortial repository after ArchivesSpace publishing
-- MARC Records: Generate or update MARC records for library catalogs
-- Secure Authentication: Separate credentials for external services
-
-### **Publishing Field Updates**
-- **Finding Aid Author**: Automatically updates author field during publishing
-  - Blank field: "Finding aid prepared by staff"
-  - Existing field: Appends ", updated by staff" (unless already present)
-- **Finding Aid Date**: Automatically updates date field during publishing
-  - Blank field: Current year
-  - Existing field: Appends "; current_year" if current year not present
-
-### **Inventory Sync**
-- Alma Integration: Synchronizes inventory between ArchivesSpace and Alma
-- Tool 1: Add Alma IDs to ArchivesSpace top containers via barcode matching
-- Tool 2: Update Alma item descriptions based on ArchivesSpace data
-- Tool 3: Delete Alma items without linked ArchivesSpace containers
-- Tool 4: Flag Alma items for deletion (report only)
-- Tool 5: Create boundwith items and suppressed bib records
-- Tool 6: Update holding notes based on ArchivesSpace publish status
-- **Auto Resource ID**: Tools 1-4 and 6 automatically use the resource ID from the main application
-- **Manual Entry**: Tool 5 (boundwith) requires manual top container ID entry
-- **Smart Confirmation**: Deletion tools (3-4) still require additional confirmation for safety
-
-### **Event Creation**
-- Automatic: Events are created automatically after successful external publishing
-- Manual Testing: Use `test_event_creation.py` to test event creation independently
-- Audit Trail: All external publishing activities are tracked in ArchivesSpace events
-
-### **ARK Management**
-- Setup Required: Copy `samples/arks.csv.example` to `data/arks.csv` and add your own ARK identifiers
-- Automatic Assignment: ARKs are automatically assigned from data/arks.csv when creating EAD locations
-- URL Generation: Creates valid Archives West URLs like `http://archiveswest.orbiscascade.org/findaid/ark:/80444/xv340627`
-- ARK Suggestions: When EAD location is blank, the script automatically suggests the next available ARK
-- ARK Return: If a suggested ARK is declined, it's returned to the file for future use
-- Always Verify: EAD location is always verified, even when EAD ID is confirmed as correct
-- Testing: Use `test_ark_functionality.py` to test ARK retrieval and URL creation
-- Management: Used ARKs are automatically removed from data/arks.csv to prevent duplicates
-
-## 🔮 **Future Enhancements**
-
-The modular structure makes it easy to add new features:
-
-- **Archives West Integration**: Export records to Archives West
-- **MARC Record Generation**: Create MARC records for library catalogs
-- **Event Creation**: Automatic ArchivesSpace event records for audit trail
-- **Batch Processing**: Process multiple records at once
-- **Enhanced Validation**: More sophisticated data validation rules
-- **UI Improvements**: Web interface or enhanced command-line interface
-- **Reporting**: Generate reports on processing activities
-
-## 🛠️ **Development**
-
-### **Adding New Processors**
-1. Create a new file in the `processors/` directory
-2. Implement the required functions
-3. Add imports to `main.py`
-4. Update the main workflow to call your new processor
-
-### **Adding New Templates**
-1. Create functions in the appropriate `templates/` file
-2. Follow the existing pattern for template generation
-3. Update the main workflow to use your new templates
-
-### **Adding New Utilities**
-1. Add functions to the appropriate `utils/` file
-2. Import and use them in your processors or templates
-
-### **Adding New Core Modules**
-1. Create a new file in the `core/` directory
-2. Implement the required classes and functions
-3. Add imports to `main.py` and other modules as needed
-4. Follow the existing pattern for API interactions and error handling
-
-## 📞 **Support**
-
-For questions or issues:
-1. Check the error messages for guidance
-2. Review the sample JSON files to understand data structures
-3. Examine the processor modules for implementation examples
-
-## 📄 **License**
-
-This project is developed for the Special Collections and University Archives at the University of Oregon Libraries. The source code is released under the **MIT License**; see the [`LICENSE`](LICENSE) file.
+Developed for Special Collections and University Archives at the University of Oregon Libraries. Released under the **MIT License** — see [`LICENSE`](LICENSE).
 
 ---
 
-**Note**: This application is designed for use with ArchivesSpace and requires appropriate API access and permissions.
+This application requires ArchivesSpace API access and appropriate permissions. Do not commit `.env`, real `data/arks.csv`, or session files.

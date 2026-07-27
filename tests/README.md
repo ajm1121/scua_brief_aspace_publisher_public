@@ -1,49 +1,70 @@
 # Tests Directory
 
-This directory contains all test scripts and debugging tools for the ArchivesSpace Resource Publisher.
+Standalone test and debug scripts for the ArchivesSpace Resource Publisher. These are meant to be run individually (there is no formal pytest suite configured in this tree).
 
-## Test Scripts
+## Test scripts
 
-### Core Functionality Tests
-- **`test_acqinfo_note.py`** - Tests the Immediate Source of Acquisition note functionality
-- **`test_ark_functionality.py`** - Tests ARK retrieval and URL generation
-- **`test_ead_id_order.py`** - Tests EAD ID review order in the workflow
-- **`test_ead_location_fix.py`** - Tests EAD location placeholder fixes
-- **`test_event_creation.py`** - Tests ArchivesSpace event creation
-- **`test_instance_editing.py`** - Tests instance editing functionality
-- **`test_inventory_sync_integration.py`** - Tests inventory sync integration
-- **`test_no_subjects.py`** - Tests subject processing with no existing subjects
-- **`test_note_processing.py`** - Tests note processing workflow
-- **`test_note_restart.py`** - Tests note review restart functionality
-- **`test_note_summary.py`** - Tests comprehensive note summary display
-- **`test_note_validation.py`** - Tests note validation and cleanup
-- **`test_subject_enhancement.py`** - Tests subject dictionary functionality
-- **`test_subject_interaction.py`** - Tests subject interaction workflow
+### Core / workflow
 
-### Debug Scripts
-- **`debug_bioghist.py`** - Debug script for bioghist note issues
-- **`debug_note_processing.py`** - Debug script for note processing
-- **`debug_subject_processor.py`** - Debug script for subject processor
+| Script | Focus |
+|--------|--------|
+| `test_acqinfo_note.py` | Immediate Source of Acquisition note |
+| `test_ark_functionality.py` | ARK retrieval and URL generation |
+| `test_ead_id_order.py` | EAD ID review order in the workflow |
+| `test_ead_location_fix.py` | EAD location placeholder fixes |
+| `test_event_creation.py` | ArchivesSpace event creation |
+| `test_instance_editing.py` | Instance / top container editing |
+| `test_inventory_sync_integration.py` | Inventory sync wiring and session handling |
+| `test_publishing_fields.py` | Finding aid author/date updates on publish |
 
-## Running Tests
+### Notes
 
-To run a specific test:
+| Script | Focus |
+|--------|--------|
+| `test_note_processing.py` | Note processing workflow |
+| `test_note_restart.py` | Note review restart |
+| `test_note_summary.py` | Note summary display |
+| `test_note_validation.py` | Note validation and cleanup |
+
+### Subjects
+
+| Script | Focus |
+|--------|--------|
+| `test_no_subjects.py` | Subject processing with no existing subjects |
+| `test_subject_enhancement.py` | Subject dictionary behavior |
+| `test_subject_interaction.py` | Subject interaction workflow |
+
+## Debug scripts
+
+| Script | Focus |
+|--------|--------|
+| `debug_bioghist.py` | Bioghist note issues |
+| `debug_note_processing.py` | Note processing |
+| `debug_subject_processor.py` | Subject processor |
+
+## Running tests
+
+From the project root:
+
 ```bash
-python tests/test_script_name.py
+python tests/test_ark_functionality.py
+python tests/test_event_creation.py
+python tests/test_publishing_fields.py
 ```
 
-To run all tests (if you create a test runner):
+Optional (only if you install pytest yourself):
+
 ```bash
 python -m pytest tests/
 ```
 
-## Test Data
+## Requirements
 
-Most tests use sample data from the `samples/` directory. Make sure the sample files are available when running tests.
+- Many scripts expect `samples/` files (e.g. ARK example, subject dictionary, event samples)
+- Some need a live ArchivesSpace connection and a valid `.env` / session
+- Inventory sync tests also need Alma config when exercising those paths
 
 ## Notes
 
-- Tests are designed to be run independently
-- Some tests may require ArchivesSpace connection
-- Debug scripts are for troubleshooting specific issues
-- All tests include error handling and user-friendly output
+- Tests are independent — run what you need while preparing a demo or debugging
+- Debug scripts are for troubleshooting, not automated CI
